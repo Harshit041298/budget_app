@@ -49,6 +49,8 @@ jobs:
           python3 -m venv /tmp/ascenv
           /tmp/ascenv/bin/pip install --quiet pyjwt cryptography
           ASC_KEY_PATH=~/private_keys/AuthKey_${ASC_KEY_ID}.p8 /tmp/ascenv/bin/python .github/scripts/ensure_device.py
+          # Free certificate slots: revoke development certificates left by earlier CI runs.
+          ASC_KEY_PATH=~/private_keys/AuthKey_${ASC_KEY_ID}.p8 /tmp/ascenv/bin/python .github/scripts/cleanup_dev_certs.py
 
       # Signed archive (automatic signing) so the App Group entitlement (shared with Daily Flow) is embedded.
       - name: Archive (signed, automatic signing)
@@ -92,3 +94,10 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Revoke this run's development certificate
+        if: always() && steps.check.outputs.ready == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: ASC_KEY_PATH=~/private_keys/AuthKey_${ASC_KEY_ID}.p8 /tmp/ascenv/bin/python .github/scripts/cleanup_dev_certs.py || true

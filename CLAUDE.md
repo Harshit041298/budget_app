@@ -23,7 +23,7 @@ all builds run in GitHub Actions.
 - `.github/workflows/testflight.yml`: makes a SIGNED archive (automatic signing, so the App Group entitlement in
   `Config/BillInsights.entitlements` is embedded), then exports and uploads to TestFlight with App Store Connect API
   secrets (`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`). Automatic signing needs a registered device;
-  `.github/scripts/ensure_device.py` adds a "CI placeholder" if there is none. It runs on pushes to `main` and to `claude/iphone-bill-insights-app-au9ipk`.
+  `.github/scripts/ensure_device.py` adds a "CI placeholder" if there is none, and `.github/scripts/cleanup_dev_certs.py` revokes the throwaway "Created via API" development certificates each run creates. It runs on pushes to `main` and to `claude/iphone-bill-insights-app-au9ipk`.
 - Swift can't be compiled in the Linux container. Push, then check the Actions logs for `error:` lines.
 - Swift 5 language mode with minimal concurrency checking. Things that use `LocalLLM`/`CloudAI` must be `@MainActor`.
 - Bundle ID: `com.harshitkumawat.billinsights`.
