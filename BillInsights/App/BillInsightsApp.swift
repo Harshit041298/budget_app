@@ -49,6 +49,7 @@ struct RootView: View {
                 Task {
                     await Alerts.rescheduleBillReminders(context: context)
                     await Alerts.checkBudgets(context: context)
+                    DailyFlowBridge.write(context: context)
                 }
             }
         }

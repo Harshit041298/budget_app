@@ -20,12 +20,19 @@ all builds run in GitHub Actions.
 
 ## Build and release
 - `.github/workflows/build.yml`: runs `swift test` for BillCore, then an unsigned iOS build. Every push triggers it.
-- `.github/workflows/testflight.yml`: archives the app, then signs and uploads it to TestFlight with App Store Connect API
-  secrets (`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`). It runs on pushes to `main` and to `claude/iphone-bill-insights-app-au9ipk`.
+- `.github/workflows/testflight.yml`: makes a SIGNED archive (automatic signing, so the App Group entitlement in
+  `Config/BillInsights.entitlements` is embedded), then exports and uploads to TestFlight with App Store Connect API
+  secrets (`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`). Automatic signing needs a registered device;
+  `.github/scripts/ensure_device.py` adds a "CI placeholder" if there is none. It runs on pushes to `main` and to `claude/iphone-bill-insights-app-au9ipk`.
 - Swift can't be compiled in the Linux container. Push, then check the Actions logs for `error:` lines.
 - Swift 5 language mode with minimal concurrency checking. Things that use `LocalLLM`/`CloudAI` must be `@MainActor`.
 - Bundle ID: `com.harshitkumawat.billinsights`.
 - App Store Connect rejects App Intent titles or descriptions that contain the word "Apple" (ITMS-90626).
+
+## Daily Flow link
+- `Services/DailyFlowBridge` writes `bill-insights-bridge.json` (upcoming recurring bills for 21 days, 14 days of
+  daily spend, last opened) into the App Group `group.com.harshitkumawat.shared` each time the app becomes active.
+  Daily Flow (`harshit041298/daily_flow`) reads it on the same iPhone. Nothing leaves the device.
 
 ## Product rules
 - Privacy first. Data lives only in the on-device database. Card and account numbers, SINs, phones, emails and postal
